@@ -1,0 +1,312 @@
+@model medmaptr_frontend.Models.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Hastane Bulma";
+}
+
+<div class="w-full max-w-4xl mx-auto flex flex-col items-center">
+    <div class="text-center mb-10 md:mb-14 max-w-2xl animate-fade-in-up">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider mb-4">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+            </span>
+            Canlı Hastane Veritabanı
+        </span>
+        <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.1] tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-b from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+            En Uygun <br class="md:hidden" />Hastaneyi Bulun
+        </h2>
+        <p class="text-lg text-gray-600 dark:text-[#92a4c9] leading-relaxed max-w-lg mx-auto">
+            Tedavi olmak istediğiniz bölümü seçerek size en yakın ve en uygun sağlık kuruluşlarının saniyeler içinde listeleyin.
+        </p>
+    </div>
+
+    <div class="w-full max-w-[960px] bg-white dark:bg-surface-dark rounded-xl shadow-2xl shadow-black/20 border border-gray-200 dark:border-surface-highlight overflow-hidden relative group">
+        <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50"></div>
+        <form class="p-6 md:p-8 lg:p-10 flex flex-col gap-8" data-backend-base-url="@Model.BackendBaseUrl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1" for="department">
+                        Departman
+                    </label>
+                    <div class="relative group/input">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 dark:text-gray-500 group-focus-within/input:text-primary transition-colors">
+                            <span class="material-symbols-outlined">clinical_notes</span>
+                        </div>
+                        <select id="department" name="departmentId" class="w-full h-14 pl-12 pr-10 bg-gray-50 dark:bg-background-dark border border-gray-200 dark:border-[#324467] rounded-full text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 cursor-pointer appearance-none text-base">
+                            @if (Model.Departments.Any())
+                            {
+                                <option value="" disabled="disabled" selected="@(Model.SelectedDepartmentId is null)">Bir bölüm seçiniz...</option>
+                                foreach (var department in Model.Departments)
+                                {
+                                    var displayName = string.IsNullOrWhiteSpace(department.Name) ? department.Code : department.Name;
+                                    <option value="@department.Id" selected="@(department.Id == Model.SelectedDepartmentId)">@displayName</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" selected disabled>Departman listesi yüklenemedi</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1" for="sub-department">
+                        Alt Departman
+                    </label>
+                    <div class="relative group/input">
+                        <div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-gray-400 dark:text-gray-500 group-focus-within/input:text-primary transition-colors">
+                            <span class="material-symbols-outlined">stethoscope</span>
+                        </div>
+                        <select id="sub-department" name="subDepartmentId" class="w-full h-14 pl-12 pr-10 bg-gray-50 dark:bg-background-dark border border-gray-200 dark:border-[#324467] rounded-full text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 cursor-pointer appearance-none text-base disabled:opacity-50 disabled:cursor-not-allowed" @(Model.Departments.Any() ? "" : "disabled")>
+                            @if (Model.SubDepartments.Any())
+                            {
+                                <option value="" selected disabled>Alt departman seçiniz...</option>
+                                foreach (var sub in Model.SubDepartments)
+                                {
+                                    var displayName = string.IsNullOrWhiteSpace(sub.Name) ? sub.Code : sub.Name;
+                                    <option value="@sub.Id">@displayName</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" selected disabled>Alt departman bulunamadı</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button type="button" id="find-hospital" class="group relative w-full md:w-auto overflow-hidden rounded-full bg-primary hover:bg-blue-600 transition-all duration-300 active:scale-[0.98] shadow-lg shadow-primary/25">
+                    <div class="relative flex items-center justify-center gap-2 px-10 py-4">
+                        <span class="material-symbols-outlined text-white group-hover:scale-110 transition-transform">search</span>
+                        <span class="text-white text-base font-bold tracking-wide">Hastane Bul</span>
+                    </div>
+                    <div class="absolute inset-0 -translate-x-full group-hover:animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent z-10"></div>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div id="recommendation-results" class="w-full max-w-[960px] mt-8 hidden">
+        <div class="bg-white dark:bg-surface-dark border border-gray-200 dark:border-surface-highlight rounded-xl p-6 shadow-lg">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Önerilen Hastaneler</h3>
+                <span id="results-status" class="text-sm text-gray-500 dark:text-gray-400"></span>
+            </div>
+            <div id="results-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10 w-full max-w-[960px]">
+        <div class="p-4 rounded-xl bg-white/50 dark:bg-surface-dark/50 border border-gray-100 dark:border-surface-highlight flex items-center gap-3 transition-colors hover:bg-white dark:hover:bg-surface-dark">
+            <div class="p-2 rounded-lg bg-green-500/10 text-green-500">
+                <span class="material-symbols-outlined">location_on</span>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Konum Bazlı</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Size en yakın sonuçlar</p>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-white/50 dark:bg-surface-dark/50 border border-gray-100 dark:border-surface-highlight flex items-center gap-3 transition-colors hover:bg-white dark:hover:bg-surface-dark">
+            <div class="p-2 rounded-lg bg-orange-500/10 text-orange-500">
+                <span class="material-symbols-outlined">star</span>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Puanlama</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Gerçek kullanıcı yorumları</p>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-white/50 dark:bg-surface-dark/50 border border-gray-100 dark:border-surface-highlight flex items-center gap-3 transition-colors hover:bg-white dark:hover:bg-surface-dark">
+            <div class="p-2 rounded-lg bg-blue-500/10 text-blue-500">
+                <span class="material-symbols-outlined">verified_user</span>
+            </div>
+            <div>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white">Güvenilir</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Onaylı sağlık kuruluşları</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.querySelector('form[data-backend-base-url]');
+            if (!form) {
+                return;
+            }
+
+            const backendBaseUrl = form.getAttribute('data-backend-base-url');
+            const departmentSelect = document.getElementById('department');
+            const subDepartmentSelect = document.getElementById('sub-department');
+            const findButton = document.getElementById('find-hospital');
+            const resultsContainer = document.getElementById('recommendation-results');
+            const resultsList = document.getElementById('results-list');
+            const resultsStatus = document.getElementById('results-status');
+            let currentOrigin = { lat: null, lon: null };
+
+            if (!backendBaseUrl || !departmentSelect || !subDepartmentSelect || !findButton || !resultsContainer || !resultsList || !resultsStatus) {
+                return;
+            }
+
+            const renderSubDepartments = (items) => {
+                subDepartmentSelect.innerHTML = '';
+
+                if (!items || items.length === 0) {
+                    const empty = new Option('Alt departman bulunamadı', '', true, true);
+                    empty.disabled = true;
+                    subDepartmentSelect.add(empty);
+                    subDepartmentSelect.disabled = true;
+                    return;
+                }
+
+                subDepartmentSelect.add(new Option('Alt departman seçiniz...', '', true, true));
+                items.forEach((item) => {
+                    const label = item.name || item.code || `#${item.id}`;
+                    subDepartmentSelect.add(new Option(label, item.id));
+                });
+                subDepartmentSelect.disabled = false;
+            };
+
+            departmentSelect.addEventListener('change', async (event) => {
+                const departmentId = event.target.value;
+                if (!departmentId) {
+                    return;
+                }
+
+                subDepartmentSelect.disabled = true;
+                subDepartmentSelect.innerHTML = '';
+                subDepartmentSelect.add(new Option('Yükleniyor...', '', true, true));
+
+                try {
+                    const response = await fetch(`${backendBaseUrl}/api/departments/${departmentId}/subdepartments`);
+                    if (!response.ok) {
+                        throw new Error(`Status ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    renderSubDepartments(data);
+                } catch (error) {
+                    console.error('Alt departmanlar getirilirken hata alındı:', error);
+                    subDepartmentSelect.innerHTML = '';
+                    const errorOption = new Option('Alt departmanlar getirilemedi', '', true, true);
+                    errorOption.disabled = true;
+                    subDepartmentSelect.add(errorOption);
+                }
+            });
+
+            const setLoading = (isLoading) => {
+                if (isLoading) {
+                    findButton.disabled = true;
+                    findButton.classList.add('opacity-70');
+                } else {
+                    findButton.disabled = false;
+                    findButton.classList.remove('opacity-70');
+                }
+            };
+
+            const renderResults = (items) => {
+                resultsList.innerHTML = '';
+
+                if (!items || items.length === 0) {
+                    resultsList.innerHTML = '<p class="text-sm text-gray-500 dark:text-gray-400">Sonuç bulunamadı.</p>';
+                    resultsStatus.textContent = '';
+                    resultsContainer.classList.remove('hidden');
+                    return;
+                }
+
+                items.forEach((item) => {
+                    const hospitalLat = item.lat ?? item.Lat;
+                    const hospitalLon = item.lon ?? item.Lon;
+                    const el = document.createElement('div');
+                    el.className = 'border border-gray-200 dark:border-surface-highlight rounded-lg p-4 flex flex-col gap-1';
+                    const originQuery = currentOrigin.lat && currentOrigin.lon
+                        ? `&origin=${currentOrigin.lat},${currentOrigin.lon}`
+                        : '';
+                    const directionsUrl = hospitalLat != null && hospitalLon != null
+                        ? `https://www.google.com/maps/dir/?api=1&destination=${hospitalLat},${hospitalLon}${originQuery}`
+                        : null;
+                    el.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="text-base font-semibold text-gray-900 dark:text-white">${item.hospitalName ?? 'Hastane'}</div>
+                            <span class="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-surface-highlight text-gray-700 dark:text-gray-200">${item.type}</span>
+                        </div>
+                        <div class="text-sm text-gray-600 dark:text-gray-300">${item.districtName ?? ''} ${item.cityName ?? ''}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">Seyahat: ~${item.travelTimeMinutes} dk, Mesafe: ${item.distanceKm} km, Doluluk: ${(item.occupancyRate * 100).toFixed(0)}%</div>
+                        ${directionsUrl ? `
+                            <div class="pt-2">
+                                <a href="${directionsUrl}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                                    <span class="material-symbols-outlined text-base">map</span>
+                                    Google Maps ile Yol Tarifi
+                                </a>
+                            </div>
+                        ` : ''}
+                    `;
+                    resultsList.appendChild(el);
+                });
+
+                resultsStatus.textContent = `${items.length} sonuç`;
+                resultsContainer.classList.remove('hidden');
+            };
+
+            const getGeoLocation = () => new Promise((resolve) => {
+                if (!navigator.geolocation) {
+                    resolve(null);
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+                    () => resolve(null),
+                    { timeout: 4000 }
+                );
+            });
+
+            findButton.addEventListener('click', async () => {
+                const subDepartmentId = subDepartmentSelect.value;
+                if (!subDepartmentId) {
+                    alert('Lütfen bir alt departman seçin.');
+                    return;
+                }
+
+                setLoading(true);
+                resultsStatus.textContent = 'Hesaplanıyor...';
+
+                const geo = await getGeoLocation();
+                const originLat = geo?.lat ?? 41.0082; // İstanbul merkez fallback
+                const originLon = geo?.lon ?? 28.9784;
+                currentOrigin = { lat: originLat, lon: originLon };
+
+                try {
+                    const response = await fetch(`${backendBaseUrl}/api/recommendations`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            originLat,
+                            originLon,
+                            subDepartmentId: Number(subDepartmentId),
+                            maxResults: 5
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Status ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    renderResults(data.results);
+                } catch (error) {
+                    console.error('Öneri alınamadı:', error);
+                    resultsList.innerHTML = '<p class="text-sm text-red-600">Öneri alınırken hata oluştu.</p>';
+                    resultsStatus.textContent = '';
+                    resultsContainer.classList.remove('hidden');
+                } finally {
+                    setLoading(false);
+                }
+            });
+        })();
+    </script>
+}

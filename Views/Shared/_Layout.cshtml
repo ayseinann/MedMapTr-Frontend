@@ -1,0 +1,110 @@
+@{
+    var title = ViewData["Title"] is string t && !string.IsNullOrWhiteSpace(t) ? t : "MedMapTr";
+}
+<!DOCTYPE html>
+<html class="dark" lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title - MedMapTr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#135bec",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                        "surface-dark": "#1A2436",
+                        "surface-highlight": "#232f48"
+                    },
+                    fontFamily: {
+                        display: ["Spline Sans", "sans-serif"]
+                    },
+                    borderRadius: {
+                        DEFAULT: "1rem",
+                        lg: "2rem",
+                        xl: "3rem",
+                        full: "9999px"
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: "Spline Sans", sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #101622;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #232f48;
+            border-radius: 4px;
+        }
+
+        select {
+            appearance: none;
+            background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBllyxP3djkdV5bN5jpEJKeu2GSAG64v3y0qaGtNbjg4pEVbJMZESf0ltAgAlT0TMfjuL51TyGzs5S-pLm1azY9wtJUnHJ87kEogQsDaIj_OlvUaBAtrgCkI2NhLVE7Ixkelj6bXxCYzgW9m2-e9trq6rfY_wtnQPI1GMCLdSC5PMxxBT0HwKIBBCkYRimBZND2P_FVFd7Nz2Z_8Bbq01Wu9_F6lvfvVJSycj0Jpv-IGrHadXKgzWFEz6_HZepIueoKcr0ry07VFJUy);
+            background-position: right 1rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+
+        @@keyframes shimmer {
+            100% {
+                transform: translateX(100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-white min-h-screen flex flex-col overflow-x-hidden selection:bg-primary/30 selection:text-white">
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] rounded-full bg-primary/10 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] rounded-full bg-purple-500/5 blur-[120px]"></div>
+    </div>
+
+    <header class="relative z-20 w-full border-b border-gray-200 dark:border-surface-highlight backdrop-blur-md bg-white/50 dark:bg-background-dark/80">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center justify-center size-10 rounded-full bg-gradient-to-br from-primary to-blue-600 text-white shadow-lg shadow-primary/20">
+                    <span class="material-symbols-outlined" style="font-size: 24px;">local_hospital</span>
+                </div>
+                <a asp-area="" asp-controller="Home" asp-action="Index" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white no-underline">
+                    MedMapTr
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" class="relative z-10 flex-grow flex items-center justify-center px-4 py-12 md:py-20">
+        @RenderBody()
+    </main>
+
+    <footer class="relative z-10 w-full py-6 mt-auto border-t border-gray-200 dark:border-surface-highlight bg-white/50 dark:bg-background-dark/80">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p class="text-sm text-gray-500 dark:text-[#92a4c9]">
+                © 2025 MedMapTr. Tüm hakları saklıdır.
+            </p>
+            <div class="flex items-center gap-6">
+                <a class="text-sm text-gray-500 hover:text-primary dark:text-[#92a4c9] dark:hover:text-white transition-colors" href="#">Gizlilik Politikası</a>
+                <a class="text-sm text-gray-500 hover:text-primary dark:text-[#92a4c9] dark:hover:text-white transition-colors" href="#">Kullanım Şartları</a>
+            </div>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
